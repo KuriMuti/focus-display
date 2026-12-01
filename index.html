@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Focus display</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f1ec; --panel:#fbfaf7; --ink:#1d2b2a; --mute:#6b7775; --line:#d9d5cb; --accent:#0f6b63; --accent-ink:#ffffff; --alert:#b4412b;
+  --font:'Bricolage Grotesque',system-ui,-apple-system,'Segoe UI',sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#101615; --panel:#172120; --ink:#e8efed; --mute:#8fa09d; --line:#2a3836; --accent:#5ec4b6; --accent-ink:#0b1413; --alert:#ef8a73; color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#101615; --panel:#172120; --ink:#e8efed; --mute:#8fa09d; --line:#2a3836; --accent:#5ec4b6; --accent-ink:#0b1413; --alert:#ef8a73; color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);overflow:hidden}
+.app{height:100%;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:clamp(12px,2vw,28px);padding:clamp(14px,2.5vw,32px)}
+.main{display:flex;flex-direction:column;min-height:0;gap:clamp(12px,2vh,24px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;padding:3px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.seg button{padding:8px 18px;border-radius:999px;font-weight:600;color:var(--mute)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.icon{padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;color:var(--mute);font-weight:600}
+.time{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+#clock{font-weight:800;font-size:clamp(72px,19vw,260px);line-height:.9;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+#clock.done{color:var(--alert);animation:pulse 1s steps(2) infinite}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){#clock.done{animation:none}}
+.sub{color:var(--mute);font-size:clamp(16px,2vw,24px);margin-top:10px;min-height:1.4em}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.controls[hidden]{display:none}
+.btn{padding:12px 22px;border-radius:14px;border:1.5px solid var(--line);font-weight:600;background:var(--panel)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.mins{width:84px;padding:12px;border-radius:14px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:600;text-align:center}
+.tasks{display:grid;gap:12px}
+.task{background:var(--panel);border:1.5px solid var(--line);border-radius:18px;padding:14px 18px}
+.task.now{border-color:var(--accent);border-width:2.5px}
+.task label{display:block;font-size:14px;color:var(--mute);font-weight:600;margin-bottom:2px}
+.task input{width:100%;border:0;background:transparent;color:var(--ink);font:inherit;padding:2px 0}
+.task.now input{font-size:clamp(24px,3.6vw,44px);font-weight:800;letter-spacing:-.02em}
+.task.next input{font-size:clamp(18px,2.4vw,28px);font-weight:600}
+.row{display:flex;gap:10px;align-items:center}
+.row .btn{white-space:nowrap;padding:10px 16px}
+[hidden]{display:none!important}
+.later{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px;max-height:84px;overflow-y:auto}
+.later li{display:flex;align-items:center;gap:2px;padding:5px 4px 5px 12px;border-radius:999px;background:var(--bg);border:1.5px solid var(--line);font-weight:600;font-size:15px}
+.later button{color:var(--mute);padding:0 8px;font-size:18px;line-height:1}
+.task.next input.addq{font-size:16px;font-weight:400;margin-top:8px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
+.hid{color:var(--mute);margin:14px 0;flex:1;font-size:18px}
+.side{background:var(--panel);border:1.5px solid var(--line);border-radius:22px;display:flex;flex-direction:column;min-height:0;padding:18px}
+.side h2{margin:0 0 10px;font-size:20px;font-weight:800}
+.add{display:flex;gap:8px}
+.add input{flex:1;min-width:0;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:18px}
+#notes{list-style:none;margin:14px 0;padding:0;overflow-y:auto;flex:1;min-height:0;display:grid;gap:8px;align-content:start}
+#notes li{padding:10px 12px;border-radius:12px;background:var(--bg);display:flex;gap:10px;justify-content:space-between;align-items:flex-start;overflow-wrap:anywhere}
+#notes time{display:block;font-size:13px;color:var(--mute)}
+#notes .x{color:var(--mute);padding:2px 8px;font-size:20px;line-height:1}
+.empty{color:var(--mute)}
+.foot{display:flex;gap:8px;flex-wrap:wrap}
+.foot .btn{padding:10px 14px;font-size:15px}
+@media (max-width:760px),(orientation:portrait){
+  body{overflow:auto}.app{grid-template-columns:1fr;height:auto;min-height:100%}
+  .side{min-height:320px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="main" aria-label="Focus">
+    <div class="top">
+      <div class="seg" role="group" aria-label="Display mode">
+        <button id="m-clock" aria-pressed="true">Clock</button>
+        <button id="m-timer" aria-pressed="false">Timer</button>
+      </div>
+      <div class="row">
+        <button class="icon" id="wake" title="Keep the screen on">Screen: auto</button>
+        <button class="icon" id="theme">Theme</button>
+        <button class="icon" id="full">Full screen</button>
+      </div>
+    </div>
+
+    <div class="time">
+      <div id="clock" role="timer" aria-live="off">--:--</div>
+      <div class="sub" id="sub"></div>
+      <div class="controls" id="tc" hidden>
+        <button class="btn" data-m="15">15</button>
+        <button class="btn" data-m="25">25</button>
+        <button class="btn" data-m="50">50</button>
+        <input class="mins" id="custom" type="number" min="1" max="600" placeholder="min" aria-label="Custom minutes">
+        <button class="btn primary" id="go">Start</button>
+        <button class="btn" id="reset">Reset</button>
+      </div>
+    </div>
+
+    <div class="tasks">
+      <div class="task now">
+        <label for="cur">Now</label>
+        <div class="row"><input id="cur" placeholder="What are you working on?" autocomplete="off"><button class="btn primary" id="done">Done</button></div>
+      </div>
+      <div class="task next">
+        <label for="nxt">Next</label>
+        <input id="nxt" placeholder="What comes after?" autocomplete="off">
+        <ul class="later" id="later" aria-label="Later tasks"></ul>
+        <input class="addq" id="addq" placeholder="Add a task to the queue, press Enter" autocomplete="off" aria-label="Add task to queue">
+      </div>
+    </div>
+  </section>
+
+  <aside class="side" aria-label="Quick notes">
+    <h2>Quick notes</h2>
+    <div class="add">
+      <input id="note" placeholder="Jot something down, press Enter" autocomplete="off" aria-label="New note">
+      <button class="btn primary" id="addn">Add</button>
+    </div>
+    <p class="hid" id="hid" hidden></p>
+    <ul id="notes"></ul>
+    <div class="foot">
+      <button class="btn" id="copy">Copy all</button>
+      <button class="btn" id="clear">Clear notes</button>
+    </div>
+  </aside>
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var S={mode:'clock',cur:'',nxt:'',notes:[],theme:'',wake:false};
+  function load(){try{var r=localStorage.getItem('focus-display');if(r)Object.assign(S,JSON.parse(r))}catch(e){}}
+  function save(){try{localStorage.setItem('focus-display',JSON.stringify(S))}catch(e){}}
+  load();
+
+  // timer state (not persisted)
+  var total=25*60,left=total,running=false,endAt=0,finished=false;
+
+  function pad(n){return String(n).padStart(2,'0')}
+  function render(){
+    var clock=$('clock'),sub=$('sub');
+    clock.classList.toggle('done',finished);
+    if(S.mode==='clock'){
+      var d=new Date();
+      clock.textContent=pad(d.getHours())+':'+pad(d.getMinutes());
+      sub.textContent=d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+    }else{
+      var s=Math.max(0,Math.ceil(left));
+      var h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;
+      clock.textContent=(h?h+':'+pad(m):pad(m))+':'+pad(sec);
+      sub.textContent=finished?'Time’s up. Take a breath.':running?'Focusing':(left<total?'Paused':'Pick a length, then start');
+    }
+    var active=S.mode==='timer'&&!finished&&(running||left<total);
+    $('notes').hidden=active;$('hid').hidden=!active;$('copy').parentNode.hidden=active;
+    if(active)$('hid').textContent=S.notes.length?('Notes are tucked away until your timer ends. '+S.notes.length+' saved so far.'):'Notes are tucked away until your timer ends. Jot anything that pops up.';
+    $('go').textContent=running?'Pause':(left<total&&left>0?'Resume':'Start');
+  }
+  function tick(){
+    if(running){
+      left=(endAt-Date.now())/1000;
+      if(left<=0){left=0;running=false;finished=true;chime();}
+    }
+    render();
+  }
+  setInterval(tick,250);
+
+  function chime(){
+    try{
+      var A=window.AudioContext||window.webkitAudioContext,c=new A();
+      [0,.35,.7].forEach(function(t){
+        var o=c.createOscillator(),g=c.createGain();
+        o.type='sine';o.frequency.value=660;o.connect(g);g.connect(c.destination);
+        g.gain.setValueAtTime(.0001,c.currentTime+t);
+        g.gain.exponentialRampToValueAtTime(.3,c.currentTime+t+.03);
+        g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t+.5);
+        o.start(c.currentTime+t);o.stop(c.currentTime+t+.55);
+      });
+    }catch(e){}
+  }
+  function setLen(min){
+    total=min*60;left=total;running=false;finished=false;render();
+  }
+
+  function setMode(m){
+    S.mode=m;save();
+    $('m-clock').setAttribute('aria-pressed',m==='clock');
+    $('m-timer').setAttribute('aria-pressed',m==='timer');
+    $('tc').hidden=(m!=='timer');
+    render();
+  }
+  $('m-clock').onclick=function(){setMode('clock')};
+  $('m-timer').onclick=function(){setMode('timer')};
+  document.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){setLen(+b.dataset.m)}});
+  $('custom').addEventListener('change',function(){var v=+this.value;if(v>0)setLen(Math.min(v,600))});
+  $('go').onclick=function(){
+    if(finished){left=total;finished=false}
+    if(running){running=false}
+    else{if(left<=0)left=total;endAt=Date.now()+left*1000;running=true}
+    render();
+  };
+  $('reset').onclick=function(){setLen(total/60)};
+
+  // tasks
+  if(!Array.isArray(S.q))S.q=[S.cur,S.nxt].filter(Boolean);
+  function setAt(i,v){
+    while(S.q.length<=i)S.q.push('');
+    S.q[i]=v;
+    while(S.q.length&&!S.q[S.q.length-1])S.q.pop();
+    save();renderLater();
+  }
+  function renderLater(){
+    var ul=$('later');ul.innerHTML='';
+    S.q.slice(2).forEach(function(t,i){
+      var li=document.createElement('li');
+      var s=document.createElement('span');s.textContent=t;
+      var x=document.createElement('button');x.textContent='×';x.setAttribute('aria-label','Remove '+t);
+      x.onclick=function(){S.q.splice(i+2,1);save();renderLater()};
+      li.appendChild(s);li.appendChild(x);ul.appendChild(li);
+    });
+  }
+  function renderQ(){$('cur').value=S.q[0]||'';$('nxt').value=S.q[1]||'';renderLater()}
+  $('cur').oninput=function(){setAt(0,this.value)};
+  $('nxt').oninput=function(){setAt(1,this.value)};
+  $('addq').addEventListener('keydown',function(e){
+    if(e.key!=='Enter')return;
+    var v=this.value.trim();if(!v)return;
+    if(!S.q[0])setAt(0,v);else if(!S.q[1])setAt(1,v);else{S.q.push(v);save()}
+    this.value='';renderQ();
+  });
+  $('done').onclick=function(){S.q.shift();save();renderQ();if(!S.q[0])$('cur').focus()};
+  renderQ();
+
+  // notes
+  function renderNotes(){
+    var ul=$('notes');ul.innerHTML='';
+    if(!S.notes.length){var li=document.createElement('li');li.className='empty';li.textContent='Notes you add appear here, ready to review after your session.';ul.appendChild(li);return}
+    S.notes.forEach(function(n,i){
+      var li=document.createElement('li');
+      var box=document.createElement('div');
+      var t=document.createElement('time');t.textContent=new Date(n.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+      var p=document.createElement('span');p.textContent=n.x;
+      box.appendChild(t);box.appendChild(p);
+      var x=document.createElement('button');x.className='x';x.textContent='×';x.setAttribute('aria-label','Delete note');
+      x.onclick=function(){S.notes.splice(i,1);save();renderNotes()};
+      li.appendChild(box);li.appendChild(x);ul.appendChild(li);
+    });
+  }
+  function addNote(){
+    var v=$('note').value.trim();if(!v)return;
+    S.notes.unshift({t:Date.now(),x:v});$('note').value='';save();renderNotes();render();$('note').focus();
+  }
+  $('note').addEventListener('keydown',function(e){if(e.key==='Enter')addNote()});
+  $('addn').onclick=addNote;
+  $('copy').onclick=function(){
+    var txt=S.notes.slice().reverse().map(function(n){return new Date(n.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'  '+n.x}).join('\n');
+    var b=$('copy');
+    function ok(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy all'},1500)}
+    try{navigator.clipboard.writeText(txt).then(ok,function(){b.textContent='Copy blocked'})}catch(e){b.textContent='Copy blocked'}
+  };
+  $('clear').onclick=function(){
+    if(!S.notes.length)return;
+    if($('clear').dataset.sure){S.notes=[];save();renderNotes();delete $('clear').dataset.sure;$('clear').textContent='Clear notes'}
+    else{$('clear').dataset.sure='1';$('clear').textContent='Tap again to clear';setTimeout(function(){delete $('clear').dataset.sure;$('clear').textContent='Clear notes'},3000)}
+  };
+
+  // theme, fullscreen, wake lock
+  function applyTheme(){if(S.theme)document.documentElement.setAttribute('data-theme',S.theme);else document.documentElement.removeAttribute('data-theme')}
+  $('theme').onclick=function(){S.theme=S.theme==='dark'?'light':'dark';applyTheme();save()};
+  applyTheme();
+  $('full').onclick=function(){
+    try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}catch(e){}
+  };
+  var lock=null;
+  async function wakeOn(){
+    try{if('wakeLock' in navigator){lock=await navigator.wakeLock.request('screen');$('wake').textContent='Screen: on'}else $('wake').textContent='Screen: n/a'}catch(e){$('wake').textContent='Screen: blocked'}
+  }
+  $('wake').onclick=function(){
+    if(lock){lock.release();lock=null;$('wake').textContent='Screen: auto'}else wakeOn();
+  };
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&lock!==null&&lock.released)wakeOn()});
+
+  renderNotes();setMode(S.mode);
+})();
+</script>
+</body>
+</html>
